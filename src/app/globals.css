@@ -203,6 +203,47 @@ button.nl-look-gate span { color: var(--bone-dim); font-size: 0.9rem; }
   color: var(--bone-dim);
   font-size: 0.82rem;
 }
+.nl-interior {
+  position: absolute;
+  left: 50%;
+  bottom: 6.2rem;
+  z-index: 6;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 0.45rem;
+  min-width: 16rem;
+}
+.nl-interior-prompt, .nl-elevator {
+  background: rgba(18, 22, 28, 0.88);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  color: var(--bone);
+}
+.nl-interior-prompt {
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  text-align: center;
+}
+.nl-interior-prompt kbd { margin-right: 0.4rem; }
+.nl-elevator {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.55rem;
+}
+.nl-elevator button {
+  background: transparent;
+  color: var(--bone);
+  border-color: var(--line);
+  border-radius: 0.55rem;
+  padding: 0.45rem 0.2rem;
+}
+.nl-elevator button[aria-current="true"] {
+  background: var(--amber);
+  color: #24170d;
+  border-color: transparent;
+}
 .nl-guide p { margin: 0; }
 .nl-guide kbd {
   display: inline-block;
