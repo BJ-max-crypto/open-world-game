@@ -135,7 +135,7 @@ function SiteSurfaces() {
   const concrete = useSurface("/textures/concrete");
   return (
     <group>
-      <TiledPlane x={0} z={-8} w={230} d={230} y={0.006} tile={6} maps={concrete} color="#e7e1d6" roughness={0.94} />
+      <TiledPlane x={0} z={-8} w={230} d={230} y={0.006} tile={14} maps={concrete} color="#7a8870" roughness={0.96} />
       <TiledPlane x={0} z={-50} w={112} d={8} y={0.02} tile={2.5} maps={asphalt} color="#8d9298" roughness={0.9} />
       <TiledPlane x={0} z={38} w={112} d={8} y={0.02} tile={2.5} maps={asphalt} color="#8d9298" roughness={0.9} />
       <TiledPlane x={52} z={-6} w={8} d={96} y={0.02} tile={2.5} maps={asphalt} color="#8d9298" roughness={0.9} />

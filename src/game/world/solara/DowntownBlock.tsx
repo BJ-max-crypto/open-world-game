@@ -98,19 +98,19 @@ function Streets() {
         </mesh>
       ))}
       {dashes.map((dash, index) => (
-        <mesh key={`dash-${index}`} position={[dash.x, 0.035, dash.z]}>
+        <mesh key={`dash-${index}`} position={[dash.x, 0.027, dash.z]}>
           <boxGeometry args={[dash.w, 0.012, dash.d]} />
           <meshStandardMaterial color="#f4f0e4" roughness={0.6} />
         </mesh>
       ))}
       {stripes.map((stripe, index) => (
-        <mesh key={`stripe-${index}`} position={[stripe.x, 0.038, stripe.z]}>
+        <mesh key={`stripe-${index}`} position={[stripe.x, 0.028, stripe.z]}>
           <boxGeometry args={[stripe.w, 0.012, stripe.d]} />
           <meshStandardMaterial color="#f7f4ee" roughness={0.55} />
         </mesh>
       ))}
       {stallLines().map((line, index) => (
-        <mesh key={`stall-${index}`} position={[line.x, 0.04, line.z]}>
+        <mesh key={`stall-${index}`} position={[line.x, 0.03, line.z]}>
           <boxGeometry args={[line.w, 0.012, line.d]} />
           <meshStandardMaterial color="#f4f0e4" roughness={0.55} />
         </mesh>
