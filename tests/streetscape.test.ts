@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import downtown from "../src/game/world/solara/downtown-metrics.json" with { type: "json" };
 import phase1 from "../src/game/world/solara/phase1-metrics.json" with { type: "json" };
+import { blockSurfaces } from "../src/game/world/solara/block-ground.ts";
 import scene from "../src/game/world/solara/streetscape.json" with { type: "json" };
 import {
   allRoads,
@@ -19,6 +20,7 @@ import {
 const SOLARA = { id: "solara", x: 0, z: -7.9, hx: 36, hz: 32.1, height: 180 };
 
 const towers = [SOLARA, ...downtown.buildings, ...phase1.buildings];
+const surfaces = blockSurfaces();
 
 function hit(a: HalfBox, b: HalfBox) {
   return overlapArea(a, b) > 0.2;
@@ -34,7 +36,7 @@ test("downtown streetscape keeps the towers and adds only low street buildings",
     assert.ok(pavilion.h > 4, pavilion.id);
     const footprint = halfBox(pavilion);
     assert.equal(
-      scene.surfaces.some((surface) => surface.kind === "stone" && contains(halfBox(surface), footprint, 0.05)),
+      surfaces.some((surface) => surface.kind === "stone" && contains(halfBox(surface), footprint, 0.05)),
       true,
       `${pavilion.id} pad`,
     );
@@ -48,7 +50,7 @@ test("downtown streetscape keeps the towers and adds only low street buildings",
 });
 
 test("block surfaces stay off the towers and off the asphalt, except the service lane", () => {
-  for (const surface of scene.surfaces) {
+  for (const surface of surfaces) {
     const box = halfBox(surface);
     for (const tower of towers) {
       assert.equal(hit(box, tower), false, `${surface.id} ${tower.id}`);
@@ -58,7 +60,15 @@ test("block surfaces stay off the towers and off the asphalt, except the service
       assert.equal(hit(box, halfBox(road)), false, `${surface.id} road`);
     }
   }
-  const kinds = new Set(scene.surfaces.map((surface) => surface.kind));
+  const kinds = new Set(surfaces.map((surface) => surface.kind));
+  for (let index = 0; index < surfaces.length; index += 1) {
+    for (let other = index + 1; other < surfaces.length; other += 1) {
+      assert.ok(
+        overlapArea(halfBox(surfaces[index]), halfBox(surfaces[other])) <= 0.3,
+        `${surfaces[index].id} ${surfaces[other].id}`,
+      );
+    }
+  }
   for (const kind of ["field", "lawn", "bed", "stone", "path", "parking", "alley"]) {
     assert.equal(kinds.has(kind), true, kind);
   }

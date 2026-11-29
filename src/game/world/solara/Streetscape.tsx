@@ -18,6 +18,7 @@ import {
   type Texture,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { blockSurfaces } from "@/game/world/solara/block-ground";
 import scene from "@/game/world/solara/streetscape.json";
 import { medianBeds, roadPaint } from "@/game/world/solara/streetscape";
 
@@ -30,13 +31,13 @@ const BOUNDS = new Sphere(new Vector3(0, 2, 0), 430);
 type SurfaceKind = "field" | "lawn" | "bed" | "stone" | "path" | "parking" | "alley";
 
 const SURFACE: Record<SurfaceKind, { y: number; color: string; tile: number; paved: boolean }> = {
-  field: { y: 0.01, color: "#8eae76", tile: 4, paved: false },
-  lawn: { y: 0.012, color: "#6d985c", tile: 4, paved: false },
-  bed: { y: 0.013, color: "#4c7246", tile: 4, paved: false },
-  stone: { y: 0.015, color: "#e4dcd0", tile: 2.2, paved: true },
-  path: { y: 0.016, color: "#d2c9bb", tile: 1.5, paved: true },
-  parking: { y: 0.018, color: "#6a6f75", tile: 2.4, paved: true },
-  alley: { y: 0.022, color: "#787d83", tile: 2.2, paved: true },
+  field: { y: 0.01, color: "#7a8870", tile: 8, paved: false },
+  lawn: { y: 0.012, color: "#5a7248", tile: 6, paved: false },
+  bed: { y: 0.013, color: "#3d5240", tile: 5, paved: false },
+  stone: { y: 0.015, color: "#e2d8cb", tile: 2.2, paved: true },
+  path: { y: 0.016, color: "#d5cfc2", tile: 1.8, paved: true },
+  parking: { y: 0.018, color: "#5c6166", tile: 2.4, paved: true },
+  alley: { y: 0.022, color: "#6a6e73", tile: 2.2, paved: true },
 };
 
 /**
@@ -69,10 +70,11 @@ export function Streetscape() {
 function Surfaces() {
   const concrete = useSurface("/textures/concrete");
   const asphalt = useSurface("/textures/asphalt");
+  const surfaces = useMemo(() => blockSurfaces(), []);
   const flats = useMemo(() => {
     return (["field", "lawn", "bed"] as const).map((kind) => {
       const style = SURFACE[kind];
-      const parts = scene.surfaces
+      const parts = surfaces
         .filter((surface) => surface.kind === kind)
         .map((surface) => {
           const geometry = new PlaneGeometry(surface.w, surface.d);
@@ -82,7 +84,7 @@ function Surfaces() {
         });
       return { kind, color: style.color, geometry: parts.length > 0 ? mergeGeometries(parts) : null };
     });
-  }, []);
+  }, [surfaces]);
   return (
     <group>
       {flats.map((patch) =>
@@ -92,7 +94,7 @@ function Surfaces() {
           </mesh>
         ) : null,
       )}
-      {scene.surfaces.map((surface) => {
+      {surfaces.map((surface) => {
         const style = SURFACE[surface.kind as SurfaceKind];
         if (!style.paved) return null;
         const maps = surface.kind === "parking" || surface.kind === "alley" ? asphalt : concrete;
@@ -121,7 +123,7 @@ function Median() {
       {beds.map((bed) => (
         <mesh key={`bed-${bed.x}`} position={[bed.x, 0.06, bed.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[bed.w - 0.2, bed.d - 0.15]} />
-          <meshStandardMaterial color="#5d8a52" roughness={0.94} />
+          <meshStandardMaterial color="#4d6844" roughness={0.94} />
         </mesh>
       ))}
       {beds.flatMap((bed) =>
@@ -149,7 +151,7 @@ function Paint() {
     const mesh = ref.current;
     if (!mesh) return;
     marks.forEach((mark, index) => {
-      dummy.position.set(mark.x, 0.046, mark.z);
+      dummy.position.set(mark.x, 0.026, mark.z);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(mark.w, 0.01, mark.d);
       dummy.updateMatrix();
@@ -513,13 +515,13 @@ function Canopy({ spec }: { spec: { id: string; x: number; z: number; w: number;
 }
 
 function LotLines() {
-  const lot = scene.surfaces.find((surface) => surface.id === "bay-lot");
+  const lot = blockSurfaces().find((surface) => surface.id === "mercado-parking");
   if (!lot) return null;
-  const lines = Array.from({ length: 4 }, (_, index) => lot.z - lot.d / 2 + 3 + index * 4.6);
+  const lines = Array.from({ length: 5 }, (_, index) => lot.z - lot.d / 2 + 2.4 + index * 3.2);
   return (
     <group>
       {lines.map((z) => (
-        <mesh key={z} position={[lot.x, 0.03, z]}>
+        <mesh key={z} position={[lot.x, 0.026, z]}>
           <boxGeometry args={[lot.w - 0.7, 0.008, 0.08]} />
           <meshStandardMaterial color="#f3f0e6" roughness={0.55} />
         </mesh>
