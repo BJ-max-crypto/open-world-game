@@ -16,6 +16,8 @@ import { PhaseOne } from "@/game/world/solara/PhaseOne";
 import { SolaraSite } from "@/game/world/solara/SolaraSite";
 import { HarborFront } from "@/game/world/solara/HarborFront";
 import { Streetscape } from "@/game/world/solara/Streetscape";
+import { CalizaTower, type InteriorUi } from "@/game/world/interiors/caliza/CalizaTower";
+import type { RidePin } from "@/game/player/ThirdPersonPlayer";
 
 function MarkReady({ onReady }: { onReady: () => void }) {
   useEffect(() => {
@@ -30,6 +32,8 @@ interface FoundationSceneProps {
   canvasRef: RefObject<HTMLCanvasElement | null>;
   haltRef: RefObject<boolean>;
   pose: RefObject<PlayerPose>;
+  rideRef: RefObject<RidePin | null>;
+  uiRef: RefObject<InteriorUi>;
   onReady: () => void;
 }
 
@@ -37,7 +41,7 @@ interface FoundationSceneProps {
  * Active scene for the Solara Tower study.
  * The marina district, traffic, boats, and mission director stay in the repo and are not mounted.
  */
-export function FoundationScene({ look, keys, canvasRef, haltRef, pose, onReady }: FoundationSceneProps) {
+export function FoundationScene({ look, keys, canvasRef, haltRef, pose, rideRef, uiRef, onReady }: FoundationSceneProps) {
   const bodyRef = useRef<RapierRigidBody>(null);
   const paddleRef = useRef(false);
   const seatRef = useRef<KayakSeat | null>(null);
@@ -91,14 +95,16 @@ export function FoundationScene({ look, keys, canvasRef, haltRef, pose, onReady 
             seatRef={seatRef}
             dismountRef={dismountRef}
             pose={pose}
+            rideRef={rideRef}
           />
           <ThirdPersonCamera bodyRef={bodyRef} look={look} />
           <Suspense fallback={null}>
             <SolaraSite />
-            <DowntownBlock />
+            <DowntownBlock pose={pose} />
             <PhaseOne />
             <Streetscape />
             <HarborFront />
+            <CalizaTower pose={pose} keys={keys} rideRef={rideRef} uiRef={uiRef} />
             <MarkReady onReady={onReady} />
           </Suspense>
         </Physics>

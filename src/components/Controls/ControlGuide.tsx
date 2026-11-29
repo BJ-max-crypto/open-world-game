@@ -11,6 +11,9 @@ export function ControlGuide() {
         <kbd>Shift</kbd>Sprint
       </p>
       <p>
+        <kbd>E</kbd>Door or elevator
+      </p>
+      <p>
         <kbd>Space</kbd>Hold to rise
       </p>
       <p>

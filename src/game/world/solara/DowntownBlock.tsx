@@ -1,19 +1,22 @@
 "use client";
 
-import { useLayoutEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
+import { useFrame } from "@react-three/fiber";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { useGLTF, useTexture } from "@react-three/drei";
-import { NoColorSpace, PlaneGeometry, RepeatWrapping, SRGBColorSpace, type Texture } from "three";
+import { NoColorSpace, PlaneGeometry, RepeatWrapping, SRGBColorSpace, type Object3D, type Texture } from "three";
+import type { PlayerPose } from "@/game/player/pose";
+import { CALIZA, crownY, toLocal } from "@/game/world/interiors/caliza/plan";
 import metrics from "@/game/world/solara/downtown-metrics.json";
 
 const MODEL = "/models/buildings/downtown-block.glb";
 
-export function DowntownBlock() {
+export function DowntownBlock({ pose }: { pose: RefObject<PlayerPose> }) {
   return (
     <group>
       <Streets />
-      <BlockModel />
-      {metrics.buildings.map((building) => (
+      <BlockModel pose={pose} />
+      {metrics.buildings.filter((building) => building.id !== "caliza").map((building) => (
         <RigidBody
           key={building.id}
           type="fixed"
@@ -28,16 +31,28 @@ export function DowntownBlock() {
   );
 }
 
-function BlockModel() {
+function BlockModel({ pose }: { pose: RefObject<PlayerPose> }) {
   const gltf = useGLTF(MODEL);
+  const roomStrip = useRef<Object3D | null>(null);
   useLayoutEffect(() => {
     gltf.scene.traverse((node) => {
-      const mesh = node as { isMesh?: boolean; castShadow?: boolean; receiveShadow?: boolean };
+      const mesh = node as { isMesh?: boolean; castShadow?: boolean; receiveShadow?: boolean; name?: string };
+      if (node.name === "Caliza_Room") roomStrip.current = node;
       if (!mesh.isMesh) return;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
     });
   }, [gltf.scene]);
+  useFrame(() => {
+    const strip = roomStrip.current;
+    if (!strip) return;
+    const local = toLocal(pose.current.x, pose.current.z);
+    const inside =
+      Math.abs(local.x) < CALIZA.hx - 0.4 &&
+      Math.abs(local.z) < CALIZA.hz - 0.4 &&
+      pose.current.y < crownY() + 3;
+    if (strip.visible === inside) strip.visible = !inside;
+  });
   return <primitive object={gltf.scene} />;
 }
 

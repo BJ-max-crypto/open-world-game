@@ -13,10 +13,18 @@ import { HumanAvatar } from "@/game/player/HumanAvatar";
 import type { PlayerPose } from "@/game/player/pose";
 import type { KayakSeat } from "@/game/world/life/kayak";
 
+export interface RidePin {
+  x: number;
+  y: number;
+  z: number;
+}
+
 interface ThirdPersonPlayerProps {
   bodyRef: RefObject<RapierRigidBody | null>;
   look: RefObject<LookState | null>;
   keys: RefObject<KeyState | null>;
+  /** While an elevator is traveling, the body is held on the car. */
+  rideRef?: RefObject<RidePin | null>;
   /** While a mission panel or the map is open, gravity stays and walking stops. */
   haltRef?: RefObject<boolean>;
   paddleRef?: RefObject<boolean>;
@@ -27,7 +35,7 @@ interface ThirdPersonPlayerProps {
 
 const FIXED_STEP = 1 / 60;
 
-export function ThirdPersonPlayer({ bodyRef, look, keys, haltRef, paddleRef, seatRef, dismountRef, pose }: ThirdPersonPlayerProps) {
+export function ThirdPersonPlayer({ bodyRef, look, keys, rideRef, haltRef, paddleRef, seatRef, dismountRef, pose }: ThirdPersonPlayerProps) {
   const { world } = useRapier();
   const colliderRef = useRef<RapierCollider>(null);
   const visualRef = useRef<Group>(null);
@@ -133,7 +141,22 @@ export function ThirdPersonPlayer({ bodyRef, look, keys, haltRef, paddleRef, sea
       flight.current = "ground";
       suppressRise.current = false;
       motion.current = { speed: 0, vertical: 0, grounded: true, sprinting: false };
-      pose.current = { x: spot.x, z: spot.z, yaw: pose.current.yaw, speed: 0 };
+      pose.current = { x: spot.x, y: spot.y, z: spot.z, yaw: pose.current.yaw, speed: 0 };
+      return;
+    }
+    const ride = rideRef?.current;
+    if (ride) {
+      body.setTranslation(ride, true);
+      body.setNextKinematicTranslation(ride);
+      place.current.x = ride.x;
+      place.current.y = ride.y;
+      place.current.z = ride.z;
+      velocity.current = { x: 0, z: 0 };
+      vy.current = 0;
+      grounded.current = true;
+      flight.current = "ground";
+      motion.current = { speed: 0, vertical: 0, grounded: true, sprinting: false };
+      pose.current = { x: ride.x, y: ride.y, z: ride.z, yaw: pose.current.yaw, speed: 0 };
       return;
     }
     const seat = paddleRef?.current ? seatRef?.current : null;
@@ -149,7 +172,7 @@ export function ThirdPersonPlayer({ bodyRef, look, keys, haltRef, paddleRef, sea
       const visual = visualRef.current;
       if (visual) visual.rotation.y = seat.yaw;
       motion.current = { speed: 0, vertical: 0, grounded: true, sprinting: false };
-      pose.current = { x: seat.x, z: seat.z, yaw: seat.yaw, speed: seat.speed };
+      pose.current = { x: seat.x, y: seat.y, z: seat.z, yaw: seat.yaw, speed: seat.speed };
       return;
     }
 
@@ -222,6 +245,7 @@ export function ThirdPersonPlayer({ bodyRef, look, keys, haltRef, paddleRef, sea
     };
     pose.current = {
       x: next.x,
+      y: next.y,
       z: next.z,
       yaw: visual?.rotation.y ?? pose.current.yaw,
       speed,
